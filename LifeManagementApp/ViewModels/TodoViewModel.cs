@@ -43,6 +43,7 @@ namespace LifeManagementApp.ViewModels
         [RelayCommand]
         private async Task AddTodoAsync()
         {
+           // Tyhjä otsikko estetään
             if (string.IsNullOrWhiteSpace(NewTodoTitle))
                 return;
 
