@@ -1,0 +1,140 @@
+# LifeManagementApp
+
+## 1. Projektin kuvaus
+
+LifeManagementApp on C#- ja .NET MAUI -teknologioilla toteutettu tehtävienhallintasovellus. Sovelluksen tarkoituksena on auttaa käyttäjää hallitsemaan päivittäisiä tehtäviä, seuraamaan niiden määräaikoja ja prioriteetteja sekä tarkastelemaan ajankohtaisia säätietoja.
+
+Sovellus sisältää etusivun ja tehtävienhallintasivun. Tiedot tallennetaan paikalliseen SQLite-tietokantaan, joten tehtävät säilyvät sovelluksen sulkemisen jälkeen.
+
+## 2. Sovelluksen ominaisuudet
+
+### Etusivu (HomePage)
+
+- Näyttää kolme tärkeintä keskeneräistä tehtävää.
+- Järjestää tehtävät prioriteetin ja määräajan perusteella.
+- Hakee ajankohtaiset säätiedot Open-Meteo API\:sta.
+- Näyttää lämpötilan, tuulen nopeuden ja säätilan kuvauksen.
+- Näyttää kitesurf-huomautuksen, jos tuulen nopeus ylittää 5 m/s.
+
+### Tehtävienhallinta (TodoPage)
+
+- Näyttää kaikki tallennetut tehtävät.
+- Mahdollistaa uusien tehtävien lisäämisen.
+- Estää tyhjän tehtävän lisäämisen.
+- Mahdollistaa tehtävien poistamisen.
+- Mahdollistaa tehtävien muokkaamisen.
+- Mahdollistaa tehtävän merkitsemisen suoritetuksi tai keskeneräiseksi.
+- Mahdollistaa tehtävien lajittelun prioriteetin ja määräajan mukaan.
+- Tehtäville voidaan määrittää otsikko, kuvaus, prioriteetti ja määräaika.
+
+## 3. Käytetyt teknologiat
+
+| Teknologia            | Käyttötarkoitus                               |
+| --------------------- | --------------------------------------------- |
+| C#                    | Sovelluksen ohjelmointikieli                  |
+| .NET MAUI             | Käyttöliittymän ja sovelluksen toteutus       |
+| XAML                  | Käyttöliittymän määrittely                    |
+| MVVM                  | Sovelluksen arkkitehtuuri                     |
+| CommunityToolkit.Mvvm | ObservableProperty- ja RelayCommand-toiminnot |
+| Entity Framework Core | Tietokannan käsittely                         |
+| SQLite                | Paikallinen tietokanta                        |
+| HttpClient            | HTTP-pyyntöjen tekeminen                      |
+| Open-Meteo API        | Säätietojen hakeminen                         |
+| Git                   | Versionhallinta                               |
+
+## 4. Sovelluksen rakenne
+
+Sovellus käyttää MVVM-arkkitehtuuria. Käyttöliittymä, sovelluksen toiminnallisuus ja tietokantaoperaatiot on erotettu toisistaan.
+
+Keskeiset luokat:
+
+- **Models/Todo.cs:** Sisältää tehtävän tiedot, kuten otsikon, kuvauksen, prioriteetin, määräajan ja suoritetuksi merkitsemisen.
+- **Data/AppDbContext.cs:** Määrittelee Entity Framework Coren tietokantayhteyden ja Todo-taulun.
+- **Services/TodoService.cs:** Vastaa tehtävien hakemisesta, lisäämisestä, muokkaamisesta, poistamisesta ja lajittelusta.
+- **Services/WeatherService.cs:** Hakee säätiedot Open-Meteo API\:sta.
+- **ViewModels/TodoViewModel.cs:** Hallitsee tehtäväsivun tietoja ja toiminnallisuutta.
+- **ViewModels/HomeViewModel.cs:** Hallitsee etusivun tietoja, tärkeimpiä tehtäviä ja säätietoja.
+- **HomePage.xaml:** Etusivun käyttöliittymä.
+- **TodoPage.xaml:** Tehtävienhallintasivun käyttöliittymä.
+- **MauiProgram.cs:** Rekisteröi palvelut, ViewModelit ja muut riippuvuudet Dependency Injectionia varten.
+
+## 5. Luokkakaavio
+
+```mermaid
+classDiagram
+    class Todo {
+        +int Id
+        +string Title
+        +string Description
+        +int Priority
+        +DateTime DueDate
+        +bool IsCompleted
+    }
+
+    class AppDbContext {
+        +DbSet~Todo~ Todos
+    }
+
+    class TodoService {
+        -IDbContextFactory~AppDbContext~ _contextFactory
+        +InitializeAsync()
+        +AddTodoAsync()
+        +GetTodosAsync()
+        +UpdateTodoAsync()
+        +DeleteTodoAsync()
+    }
+
+    class WeatherService {
+        -HttpClient _httpClient
+        +GetWeatherAsync()
+    }
+
+    class TodoViewModel {
+        -TodoService _todoService
+        +ObservableCollection~Todo~ Todos
+        +AddTodoCommand
+        +DeleteTodoCommand
+        +UpdateTodoCommand
+    }
+
+    class HomeViewModel {
+        -TodoService _todoService
+        -WeatherService _weatherService
+        +LoadDataAsync()
+    }
+
+    TodoService --> AppDbContext
+    AppDbContext --> Todo
+    TodoViewModel --> TodoService
+    HomeViewModel --> TodoService
+    HomeViewModel --> WeatherService
+```
+
+## 6. Tietokanta
+
+Sovellus käyttää SQLite-tietokantaa, joka tallentaa tiedot paikallisesti.
+
+Tietokantaa käsitellään Entity Framework Corella. `AppDbContext` määrittelee tietokannan rakenteen ja `TodoService` vastaa tietokantaoperaatioista.
+
+Tietokanta alustetaan sovelluksen käynnistyessä `EnsureCreatedAsync()`-metodilla. Jos tietokantaa ei vielä ole, se luodaan automaattisesti.
+
+Tietokantaoperaatiot suoritetaan asynkronisesti, jotta käyttöliittymä pysyy reagoivana.
+
+## 7. Sovelluksen käynnistäminen
+
+1. Kloonaa Git-repositorio omalle tietokoneellesi.
+2. Asenna tarvittava .NET SDK ja Visual Studio .NET MAUI -kehitystyökuormalla.
+3. Avaa projektin `.sln`-tiedosto Visual Studiossa.
+4. Palauta tarvittavat NuGet-paketit.
+5. Valitse käynnistyskohteeksi Windows tai Android-emulaattori.
+6. Käynnistä sovellus.
+
+SQLite-tietokanta luodaan automaattisesti ensimmäisellä käynnistyskerralla.
+
+Säätietojen hakemiseen käytetään Open-Meteo API\:a, joka ei vaadi API-avainta.
+
+## 8. Tekoälyn käyttö
+
+Projektin kehityksessä on käytetty ChatGPT\:tä ohjelmoinnin tukena. Tekoälyä on hyödynnetty erityisesti C#- ja .NET MAUI -toimintojen ymmärtämisessä, MVVM-arkkitehtuurin opiskelussa, virhetilanteiden selvittämisessä sekä koodin toteutuksen ja korjaamisen ohjeistuksessa.
+
+Tekoälyä on käytetty oppimisen\<v tukena, ja koodin toimintaa on tarkasteltu ja testattu projektin kehityksen aikana.
